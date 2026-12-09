@@ -244,11 +244,16 @@ static int thermal_of_monitor_init(struct device_node *np, int *delay, int *pdel
 static void thermal_of_parameters_init(struct device_node *np,
 				       struct thermal_zone_params *tzp)
 {
+	const char *governor;
 	int coef[2];
 	int ncoef = ARRAY_SIZE(coef);
 	int prop, ret;
 
 	tzp->no_hwmon = true;
+
+	if (!of_property_read_string(np, "governor-name", &governor))
+		strscpy(tzp->governor_name, governor,
+			sizeof(tzp->governor_name));
 
 	if (!of_property_read_u32(np, "sustainable-power", &prop))
 		tzp->sustainable_power = prop;
